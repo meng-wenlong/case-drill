@@ -61,58 +61,42 @@ function renderHome(T) {
   app.innerHTML = `
   <section class="hero">
     <div class="hero-l">
-      <a class="tagpill" href="#list"><span class="new">真题</span>2023.11 – 2026.10 · ${T.name} ${CASES.length} 道 <span class="arr">→</span></a>
+      <a class="tagpill" href="#list">2023.11 – 2026.10 真题 <span class="arr">↓</span></a>
       <h1>万事开头难，<br>先刷这 ${CASES.length} 道。</h1>
-      <p class="lead">每道题旁边都有一位 AI 老师。卡住了先要一点提示，写完了让它对照踩分点帮你看漏了什么。</p>
+      <p class="lead">卡住了，就问旁边的 AI。</p>
       <div class="ctas">
-        <a class="btn dark" href="#/q/${next.C.id}">${resume ? '继续刷题' : '从最新一题开始'} <span>→</span></a>
-        <a class="btn ghost" href="#how">怎么刷</a>
+        <a class="btn dark" href="#/q/${next.C.id}">${resume ? '继续刷题' : '开始'} <span>→</span></a>
       </div>
-      <p class="micro">接入本机的 Claude / Codex · 进度存在浏览器里 · 不需要登录</p>
     </div>
     <div class="hero-r" aria-hidden="true">
       <div class="float f1">
-        <div class="f-h"><i class="dot g"></i>刷题进度</div>
-        <div class="f-ring">${ring(doneCases / CASES.length)}<div class="f-ring-t"><b>${doneCases}/${CASES.length}</b><small>道题已完成</small></div></div>
-        <div class="f-meta">自评得分 <b>${fmt(got)}</b> / ${total}</div>
+        <div class="f-h"><i class="dot g"></i>进度</div>
+        <div class="f-ring">${ring(doneCases / CASES.length)}<div class="f-ring-t"><b>${doneCases}/${CASES.length}</b><small>得分 ${fmt(got)} / ${total}</small></div></div>
       </div>
       <div class="float f2">
         <div class="f-h"><i class="dot v"></i>${esc(next.C.ym)} · 第 ${next.C.no} 题</div>
         ${next.C.qs.map((q, i) => { const st = store.sub(next.C.id, i); const d = subDone(q, st);
           return `<div class="f-row"><i class="ck ${d ? 'on' : ''}">${d ? '✓' : ''}</i>问题 ${i + 1}<span>${q.score} 分</span><em class="${d ? 'ok' : st.text || st.fill ? 'wip' : ''}">${d ? '已完成' : st.text || st.fill ? '作答中' : '未开始'}</em></div>`; }).join('')}
       </div>
-      <div class="float f3">
-        <div class="bub me">${T.sample[0]}</div>
-        <div class="bub ai"><span class="av">AI</span><span>${T.sample[1]}</span></div>
-      </div>
     </div>
   </section>
 
   <section class="list" id="list">
-    <div class="sec-h"><span class="eyebrow">真题</span><h2>${T.name}案例 · ${CASES.length} 道</h2><p>${T.blurb}</p></div>
+    <div class="sec-h"><h2>全部 ${CASES.length} 道</h2></div>
     <div class="cards">
       ${stats.map(({ C, score, done, total: t, n }) => `
         <a class="qcard-l" href="#/q/${C.id}">
-          <div class="qc-top"><span class="pill">${C.ym} · 第 ${C.no} 题</span><span class="pill ${C.tier === 'core' ? 'mint' : 'soft'}">${C.tier === 'core' ? '核心' : '延伸'}</span></div>
+          <div class="qc-top"><span class="pill">${C.ym} · 第 ${C.no} 题</span>${C.tier === 'ext' ? '<span class="pill soft">延伸</span>' : ''}</div>
           <h3>${esc(C.title)}</h3>
-          <p>${esc(C.short)}</p>
           <div class="qc-foot">
             <div class="bars">${C.qs.map((q, i) => `<i class="${subDone(q, store.sub(C.id, i)) ? 'on' : ''}" style="flex:${q.score}"></i>`).join('')}</div>
-            <span>${done === n ? `<b>${fmt(score)}</b> / ${t} 分` : done ? `${done}/${n} 问` : `${t} 分 · ${n} 问`}</span>
+            <span>${done === n ? `<b>${fmt(score)}</b> / ${t}` : done ? `${done}/${n}` : ''}</span>
           </div>
         </a>`).join('')}
     </div>
   </section>
 
-  <section class="how" id="how">
-    <div class="sec-h"><span class="eyebrow">方法</span><h2>每一问都走这三步</h2></div>
-    <div class="steps">
-      <div class="stepc"><b>01</b><h4>读题找锚点</h4><p>题干里高亮的句子就是出题人埋的得分线索，答案要一条条回应它们。</p></div>
-      <div class="stepc"><b>02</b><h4>先写，卡住再问</h4><p>哪怕只写出两条也行。没思路时点“给我一点提示”，AI 只指方向，不直接剧透。</p></div>
-      <div class="stepc"><b>03</b><h4>对照踩分点</h4><p>勾出自己写到的点，再让 AI 帮你分析漏项和措辞。</p></div>
-    </div>
-  </section>
-  <footer class="foot">题目整理自芝士架构历年真题；文字题的踩分点为重新整理的要点，每题都附原题链接。</footer>`;
+  <footer class="foot">题目来源：芝士架构</footer>`;
 
   app.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
@@ -148,17 +132,15 @@ function fillHTML(C, i, sq, st) {
       ${checked ? `<span class="fx">${right ? '✓' : `✗ ${ansText(b)}`}</span>` : ''}
     </div>`;
   }).join('');
-  const filled = F.blanks.filter((_, bi) => (sel[bi] || []).length).length;
   return `<div class="fill">${fig}${legend}<div class="frows ${F.fig ? 'compact' : ''}">${rows}</div>
-    ${checked && F.note ? `<div class="note">${esc(F.note)}</div>` : ''}
-    <div class="fbar"><span class="mini">已填 ${filled} / ${F.blanks.length}</span></div></div>`;
+    ${checked && F.note ? `<div class="note">${esc(F.note)}</div>` : ''}</div>`;
 }
 
 function ptsHTML(sq, st) {
   if (!st.revealed) return '';
   const ticks = new Set(st.ticks || []);
   return `<div class="pts">
-    <div class="pts-h"><b>参考踩分点</b><span class="mini">勾出你写到的要点（意思对即可）</span></div>
+    <div class="pts-h"><b>踩分点</b><span class="mini">勾出写到的</span></div>
     ${sq.pts.map((x, k) => `<button class="pt ${ticks.has(k) ? 'on' : ''}" data-k="${k}"><i>${ticks.has(k) ? '✓' : ''}</i><span><b>${esc(x.k)}</b>${esc(x.t)}</span><em>${x.p} 分</em></button>`).join('')}
     ${sq.note ? `<div class="note">${esc(sq.note)}</div>` : ''}
   </div>`;
@@ -185,13 +167,13 @@ function renderPractice(C, i) {
   const main = app.querySelector('#pmain');
   main.innerHTML = `
       <div class="phead">
-        <a class="back" href="#/t/${C.track}">← ${trackOf[C.track].name} · 全部题目</a>
-        <div class="pmeta"><span class="pill">${C.ym} · 第 ${C.no} 题</span><span class="pill soft">${esc(C.kp)}</span>
-          <a class="pill link" href="${C.src}" target="_blank" rel="noopener">原题与解析 ↗</a></div>
+        <a class="back" href="#/t/${C.track}">← ${trackOf[C.track].name}</a>
+        <div class="pmeta"><span class="pill">${C.ym} · 第 ${C.no} 题</span>
+          <a class="pill link" href="${C.src}" target="_blank" rel="noopener">原题 ↗</a></div>
         <h2>${esc(C.title)}</h2>
       </div>
       <details class="card stem" ${store.get().stemClosed?.[C.id] ? '' : 'open'}>
-        <summary><b>题干</b><span class="mini">高亮的是答题要回应的句子</span><span class="chev">⌄</span></summary>
+        <summary><b>题干</b><span class="chev">⌄</span></summary>
         <div class="stem-body">${highlight(C.stem, C.anchors)}</div>
       </details>
       <div class="qtabs">${C.qs.map((q, k) => { const d = subDone(q, store.sub(C.id, k));
@@ -201,20 +183,19 @@ function renderPractice(C, i) {
         <div class="qtext">${nl2p(sq.q)}</div>
         <div class="hintline">
           <button class="hintbtn ${st.hint ? 'on' : ''}" id="hint">思路提示</button>
-          ${st.hint ? `<span class="hinttxt">${esc(sq.hint)}</span>` : '<span class="mini">没思路？先看一句提示，或在右边问 AI。</span>'}
+          ${st.hint ? `<span class="hinttxt">${esc(sq.hint)}</span>` : ''}
         </div>
         ${sq.fill ? fillHTML(C, i, sq, st) : ''}
         ${sq.pts ? `<div class="write">
-            <textarea id="ans" placeholder="${sq.fill ? '写下文字部分的答案…' : '在这里写你的答案…  按考试的样子分点写：要点 + 一句解释。'}">${esc(st.text || '')}</textarea>
+            <textarea id="ans" placeholder="${sq.fill ? '文字部分写在这里' : '分点写：要点 + 一句解释'}">${esc(st.text || '')}</textarea>
             <div class="wbar"><span class="mini" id="cnt">${(st.text || '').length} 字</span></div>
           </div>` : ''}
         <div class="actions">
           ${subDone(sq, st)
             ? `<span class="got">本问得分 <b>${fmt(subScore(sq, st))}</b> / ${sq.score}</span>
                <button class="btn ghost small" id="redo">重做</button>
-               <button class="btn ai small" id="review">让 AI 分析我的回答</button>`
-            : `<button class="btn dark small" id="check">${sq.fill && sq.pts ? '检查并对照踩分点' : sq.fill ? '检查答案' : '对照踩分点'}</button>
-               ${sq.pts ? '<span class="mini">写完再对照，效果最好</span>' : ''}`}
+               <button class="btn ai small" id="review">AI 点评</button>`
+            : `<button class="btn dark small" id="check">${sq.pts ? '对照踩分点' : '检查'}</button>`}
         </div>
         ${sq.pts ? ptsHTML(sq, st) : ''}
       </div>
@@ -285,7 +266,7 @@ function renderPractice(C, i) {
 function nextCaseLink(C) {
   const list = trackOf[C.track].cases;
   const N = list[list.indexOf(C) + 1];
-  return N ? `<a class="btn dark small" href="#/q/${N.id}">下一道：${N.ym} 第 ${N.no} 题 →</a>` : `<a class="btn dark small" href="#/t/${C.track}">回到题目列表</a>`;
+  return N ? `<a class="btn dark small" href="#/q/${N.id}">下一道 →</a>` : `<a class="btn dark small" href="#/t/${C.track}">回到题目列表</a>`;
 }
 
 /* 给 AI 的上下文：题干 + 当前小问 + 作答 + 状态 + 参考要点 */
@@ -299,12 +280,10 @@ function context(C, i) {
   lines.push(`【题干】\n${C.stem}`);
   lines.push(`【本题各小问】\n${C.qs.map((q, k) => `问题${k + 1}（${q.score}分）：${q.q.split('\n')[0].slice(0, 80)}${k === i ? '  ← 学员正在做这一问' : ''}`).join('\n')}`);
   lines.push(`【当前小问】问题${i + 1}（${sq.score}分）\n${sq.q}`);
-  let filled = 0;
   if (sq.fill) {
     const F = sq.fill;
     if (F.legend) lines.push(`【选项】${Object.entries(F.legend).map(([k, v]) => `${k}=${v}`).join('；')}`);
     const sel = st.fill || {};
-    filled = F.blanks.filter((_, bi) => (sel[bi] || []).length).length;
     lines.push(`【学员的填空】\n${F.blanks.map((b, bi) => `${b.l} → ${(sel[bi] || []).join('、') || '（未填）'}`).join('\n')}`);
   }
   if (sq.pts) lines.push(`【学员写的文字答案】\n${text || '（还没写）'}`);
@@ -316,10 +295,7 @@ function context(C, i) {
   if (sq.note) ref.push(sq.note);
   lines.push(`【参考踩分点（仅供你判断；学员没看答案前不要整段透露）】\n${ref.join('\n')}`);
 
-  const parts = ['题干', `问题 ${i + 1}`];
-  if (sq.pts) parts.push(text ? `你的作答 ${text.length} 字` : '你还没写');
-  if (sq.fill) parts.push(`填了 ${filled}/${sq.fill.blanks.length} 空`);
-  return { system: lines.join('\n\n'), summary: '已读取：' + parts.join(' · ') };
+  return { system: lines.join('\n\n'), summary: `已读取问题 ${i + 1} 和你的作答` };
 }
 
 /* ---------------- 路由 ---------------- */

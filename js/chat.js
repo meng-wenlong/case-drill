@@ -13,10 +13,10 @@ export async function detectProviders() {
 }
 
 const QUICK = [
-  ['给我一点提示', '我卡住了，给我一个小提示，指出该看题干的哪句话、往哪个方向想。先不要给完整答案。'],
-  ['该从哪几个角度答', '这道小题应该从哪几个角度组织答案？只列出角度和每个角度一句话，不用展开。'],
-  ['分析我的回答', '请分析我现在写的回答：命中了哪些踩分点、漏了什么、哪里表述不够“考试化”，给个预估得分，再给一句改进示范。'],
-  ['直接讲答案', '直接告诉我这道小题的参考答案，并解释为什么这样答、怎么记住。'],
+  ['提示一下', '我卡住了，给我一个小提示，指出该看题干的哪句话、往哪个方向想。先不要给完整答案。'],
+  ['答题角度', '这道小题应该从哪几个角度组织答案？只列出角度和每个角度一句话，不用展开。'],
+  ['点评我的回答', '请分析我现在写的回答：命中了哪些踩分点、漏了什么、哪里表述不够“考试化”，给个预估得分，再给一句改进示范。'],
+  ['讲答案', '直接告诉我这道小题的参考答案，并解释为什么这样答、怎么记住。'],
 ];
 
 const SYSTEM_RULES = `你是软考高级「系统架构设计师」案例分析的辅导老师，正在陪一位刚开始刷案例真题、相关工程经验还不多的学员（本题属于哪个专题见下方【专题】）。
@@ -70,7 +70,7 @@ export function mountChat(el, { caseId, getContext }) {
     <div class="msgs" id="msgs"></div>
     <div class="quick" id="quick">${QUICK.map(([l], i) => `<button data-i="${i}">${l}</button>`).join('')}</div>
     <form class="ask" id="ask">
-      <textarea rows="2" placeholder="问点什么…  Enter 发送 · Shift+Enter 换行"></textarea>
+      <textarea rows="2" placeholder="问点什么…"></textarea>
       <button class="send" type="submit" aria-label="发送">↑</button>
     </form>`;
   const $msgs = el.querySelector('#msgs');
@@ -83,10 +83,7 @@ export function mountChat(el, { caseId, getContext }) {
 
   function render() {
     if (!msgs.length) {
-      $msgs.innerHTML = `<div class="empty">
-        <p><b>卡住了就问我。</b></p>
-        <p>我能看到这道题的题干、你正在做的小问和你写下的答案，不用复制粘贴。</p>
-        <p class="mini">写完一问后点“分析我的回答”，我会对照踩分点帮你看。</p></div>`;
+      $msgs.innerHTML = `<div class="empty"><p>我能看到题目和你的作答。</p></div>`;
     } else {
       $msgs.innerHTML = msgs.map((m, i) => `
         <div class="msg ${m.role}${m.err ? ' err' : ''}">
