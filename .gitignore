@@ -1,0 +1,11 @@
+# AI 运行目录（server.py 自动创建）
+.ai-sandbox/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+.vscode/
+.idea/
