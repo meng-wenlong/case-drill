@@ -1,14 +1,12 @@
-// 题库入口：两个专题，题号（芝士架构 case id）全局唯一。
+// 题库入口：各专题的题号（芝士架构 case id）全局唯一。
+import { CASES as REQ } from './data/required.js';
 import { CASES as EMB } from './data/embedded.js';
 import { CASES as WDB } from './data/webdb.js';
 
 export const TRACKS = [
-  {
-    key: 'emb', name: '嵌入式', cases: EMB,
-  },
-  {
-    key: 'wdb', name: 'Web 与数据库', cases: WDB,
-  },
+  { key: 'req', name: '必选题', cases: REQ },
+  { key: 'emb', name: '嵌入式', cases: EMB },
+  { key: 'wdb', name: 'Web 与数据库', cases: WDB },
 ];
 for (const T of TRACKS) for (const C of T.cases) C.track = T.key;
 

@@ -128,7 +128,7 @@ function fillHTML(C, i, sq, st) {
     const right = blankRight(b, s);
     return `<div class="frow ${checked ? (right ? 'ok' : 'bad') : ''}">
       <span class="fl">${esc(b.l)}</span>
-      <div class="chips">${F.opts.map((o) => `<button class="chip ${s.includes(o) ? 'on' : ''}" data-b="${bi}" data-k="${esc(o)}" ${checked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+      <div class="chips">${(b.opts || F.opts).map((o) => `<button class="chip ${s.includes(o) ? 'on' : ''}" data-b="${bi}" data-k="${esc(o)}" ${checked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
       ${checked ? `<span class="fx">${right ? '✓' : `✗ ${ansText(b)}`}</span>` : ''}
     </div>`;
   }).join('');
