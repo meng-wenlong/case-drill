@@ -106,6 +106,11 @@ function renderHome(T) {
 /* ---------------- 做题页 ---------------- */
 let chat = null, mounted = null, curI = 0;
 
+function stemOpen(id, i) {
+  const closed = store.get().stemClosed?.[id];
+  return closed === undefined ? i === 0 : !closed;
+}
+
 function highlight(stem, anchors) {
   let h = esc(stem);
   for (const a of anchors || []) h = h.split(esc(a)).join(`<mark>${esc(a)}</mark>`);
@@ -160,8 +165,8 @@ function renderPractice(C, i) {
     if (chat) chat.destroy();
     app.innerHTML = `<div class="prac"><div class="pmain" id="pmain"></div><aside class="chat" id="chat"></aside><button class="chat-fab" id="fab">问 AI</button></div>`;
     chat = mountChat(app.querySelector('#chat'), { caseId: C.id, getContext: () => context(C, curI) });
-    const fab = app.querySelector('#fab');
-    fab.addEventListener('click', () => { fab.textContent = document.body.classList.toggle('chat-open') ? '收起' : '问 AI'; });
+    app.querySelector('#fab').addEventListener('click', () => setChat(true));
+    app.querySelector('#chatx').addEventListener('click', () => setChat(false));
     mounted = C.id;
   }
   const main = app.querySelector('#pmain');
@@ -172,7 +177,7 @@ function renderPractice(C, i) {
           <a class="pill link" href="${C.src}" target="_blank" rel="noopener">原题 ↗</a></div>
         <h2>${esc(C.title)}</h2>
       </div>
-      <details class="card stem" ${store.get().stemClosed?.[C.id] ? '' : 'open'}>
+      <details class="card stem" ${stemOpen(C.id, i) ? 'open' : ''}>
         <summary><b>题干</b><span class="chev">⌄</span></summary>
         <div class="stem-body">${highlight(C.stem, C.anchors)}</div>
       </details>
@@ -207,9 +212,10 @@ function renderPractice(C, i) {
 
   const rerender = () => { const y = scrollY; renderPractice(C, i); scrollTo(0, y); };
 
-  // 题干折叠记忆
-  app.querySelector('details.stem').addEventListener('toggle', (e) => {
-    store.set((s) => { s.stemClosed = s.stemClosed || {}; s.stemClosed[C.id] = !e.target.open; });
+  // 题干：只记录手动开合；未手动设置时，问题 1 展开、其余小问收起
+  app.querySelector('details.stem summary').addEventListener('click', (e) => {
+    const closing = e.currentTarget.parentElement.open;
+    store.set((s) => { s.stemClosed = s.stemClosed || {}; s.stemClosed[C.id] = closing; });
   });
   app.querySelector('#hint').addEventListener('click', () => { store.setSub(C.id, i, (x) => { x.hint = !x.hint; }); rerender(); });
 
@@ -256,7 +262,7 @@ function renderPractice(C, i) {
   }));
   app.querySelector('#review')?.addEventListener('click', () => {
     flushText();
-    document.body.classList.add('chat-open');
+    setChat(true);
     chat?.ask(`请分析我对问题 ${i + 1} 的作答：命中了哪些踩分点、漏了什么、措辞怎么改得更像考试答案，给个预估得分。`);
   });
 
@@ -298,11 +304,17 @@ function context(C, i) {
   return { system: lines.join('\n\n'), summary: `已读取问题 ${i + 1} 和你的作答` };
 }
 
+/* ---------------- AI 面板开关 ---------------- */
+function setChat(open) {
+  document.body.classList.toggle('chat-open', open);
+  if (innerWidth > 1080) store.set((s) => { s.chatOpen = open; });
+}
+
 /* ---------------- 路由 ---------------- */
 function route() {
   const [, a, b, c] = location.hash.split('/');
-  document.body.classList.remove('chat-open');
-  const fab = document.getElementById('fab'); if (fab) fab.textContent = '问 AI';
+  // AI 面板默认收起；桌面端记住上次是否打开
+  document.body.classList.toggle('chat-open', a === 'q' && !!store.get().chatOpen && innerWidth > 1080);
   if (a === 'q' && byId[b]) {
     const C = byId[b];
     setTrack(C.track);

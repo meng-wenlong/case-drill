@@ -66,6 +66,7 @@ export function mountChat(el, { caseId, getContext }) {
     <div class="chat-h">
       <div class="who"><span class="av">AI</span><div><b>AI 老师</b><small class="ctx" id="ctx"></small></div></div>
       <div class="seg" id="prov"></div>
+      <button class="chat-x" id="chatx" aria-label="收起">×</button>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="quick" id="quick">${QUICK.map(([l], i) => `<button data-i="${i}">${l}</button>`).join('')}</div>
